@@ -29,16 +29,10 @@ describe('synthetic agent titles', () => {
     expect(shouldDriveSyntheticAgentTitleFromHook('devin', 'working')).toBe(true)
   })
 
-  it('provides Pi-compatible OMP titles for hook-driven status updates', () => {
-    expect(getSyntheticAgentTerminalTitle('omp', 'done')).toBe('OMP ready')
-    expect(getSyntheticAgentTerminalTitle('omp', 'waiting')).toBe('OMP - action required')
-    // Why: the native π working title carries session name/cwd; synthesizing would clobber it.
-    expect(shouldDriveSyntheticAgentTitleFromHook('omp', 'working')).toBe(false)
-  })
-
-  it('provides Pi titles for hook-driven status updates', () => {
-    expect(getSyntheticAgentTerminalTitle('pi', 'done')).toBe('Pi ready')
-    expect(getSyntheticAgentTerminalTitle('pi', 'waiting')).toBe('Pi - action required')
-    expect(shouldDriveSyntheticAgentTitleFromHook('pi', 'working')).toBe(false)
+  it.each(['omp', 'pi'] as const)('does not synthesize titles over %s native state', (agent) => {
+    for (const state of ['working', 'done', 'waiting', 'blocked'] as const) {
+      expect(getSyntheticAgentTerminalTitle(agent, state)).toBeNull()
+      expect(shouldDriveSyntheticAgentTitleFromHook(agent, state)).toBe(false)
+    }
   })
 })

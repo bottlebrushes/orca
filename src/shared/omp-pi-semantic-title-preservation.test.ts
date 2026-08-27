@@ -14,10 +14,9 @@
  *   "Pi"  — `normalizeTerminalTitle` collapsing our own extension's output to a hardcoded
  *           literal, discarding the session name and cwd along with it (#16093).
  *
- * The fix removes both: the agent owns the title it animates (`synthesizeWorkingTitle: false`
- * — not the stronger `synthesizeTerminalTitle: false`, because terminal-state frames still
- * carry the pane's agent identity downstream), and the normalizer canonicalizes only the
- * rotating braille frame so consecutive frames dedupe while the label survives.
+ * The fix removes both: the agent owns every semantic title state
+ * (`synthesizeTerminalTitle: false`), and the normalizer canonicalizes only the rotating
+ * braille frame so consecutive frames dedupe while the label survives.
  */
 import { describe, expect, it } from 'vitest'
 import { detectAgentStatusFromTitle, normalizeTerminalTitle } from './agent-title-status'
@@ -115,19 +114,11 @@ describe('the churn is gone at the suppressor', () => {
   })
 })
 
-describe('Orca stops writing over the working title it does not own', () => {
-  // Why: the agent animates its own working title, so synthesizing there both replaced the
-  // session label and fought its frames at 80ms — that pair is the flap.
-  it.each(['omp', 'pi'] as const)('synthesizes no working title for %s', (agent) => {
-    expect(shouldDriveSyntheticAgentTitleFromHook(agent, 'working')).toBe(false)
-  })
-
-  // Why NOT terminal states: the synthetic frame is also how the pane's agent identity reaches
-  // downstream consumers, and both agents are quiet at rest so nothing churns.
-  it.each(['omp', 'pi'] as const)('still synthesizes terminal states for %s', (agent) => {
-    for (const state of ['done', 'waiting', 'blocked'] as const) {
-      expect(getSyntheticAgentTerminalTitle(agent, state)).not.toBeNull()
-      expect(shouldDriveSyntheticAgentTitleFromHook(agent, state)).toBe(true)
+describe('Orca adopts the native OMP/Pi title state', () => {
+  it.each(['omp', 'pi'] as const)('synthesizes no title state for %s', (agent) => {
+    for (const state of ['working', 'done', 'waiting', 'blocked'] as const) {
+      expect(getSyntheticAgentTerminalTitle(agent, state)).toBeNull()
+      expect(shouldDriveSyntheticAgentTitleFromHook(agent, state)).toBe(false)
     }
   })
 
