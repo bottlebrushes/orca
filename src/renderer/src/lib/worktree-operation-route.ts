@@ -219,10 +219,11 @@ export function resolveWorktreeOperationRouteResult(
       }
     }
   }
+  // Positive identity (a known worktree or repo) with no explicit owner is the
+  // legacy encoding of a local row. Saved-runtime counts and tombstones are
+  // unrelated catalog state and cannot establish ownership for this id.
   const mayBeLegacyLocal =
-    (savedRuntimeIds === undefined ||
-      (state.runtimeEnvironmentCatalogHydrated === true && savedRuntimeIds.length === 0)) &&
-    (state.removedRuntimeEnvironmentIds?.size ?? 0) === 0
+    savedRuntimeIds === undefined || state.runtimeEnvironmentCatalogHydrated === true
   return mayBeLegacyLocal
     ? { kind: 'resolved', route: { executionHostId: 'local', runtimeEnvironmentId: null } }
     : { kind: 'missing' }

@@ -65,6 +65,20 @@ describe('resolveTerminalWorktreeRoute', () => {
     })
   })
 
+  it('resolves an unstamped local worktree despite an unrelated saved runtime', () => {
+    expect(
+      resolveTerminalWorktreeRoute(
+        localState({
+          repos: [{ id: 'repo-1' }],
+          worktreesByRepo: { 'repo-1': [{ id: 'repo-1::/w', repoId: 'repo-1' }] },
+          runtimeEnvironments: [{ id: 'saved-runtime' }],
+          settings: { activeRuntimeEnvironmentId: null }
+        } as unknown as Partial<AppState>),
+        'repo-1::/w'
+      )
+    ).toEqual({ runtimeEnvironmentId: null })
+  })
+
   it('still fails a genuinely unknown/stale worktree closed', () => {
     expect(resolveTerminalWorktreeRoute(localState(), 'repo-9::/stale')).toBeNull()
   })
