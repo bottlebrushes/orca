@@ -1,3 +1,4 @@
+import forkBranding from '../../../config/fork-branding.json'
 import { app } from 'electron'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -173,6 +174,9 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
 
   if (!isDev) {
+    // Why: the fork must never share runtime pointers, daemon credentials, or mutable state
+    // with the official app even if Electron derives a legacy name from package metadata.
+    app.setPath('userData', join(app.getPath('appData'), forkBranding.userDataDirectoryName))
     return
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH

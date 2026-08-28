@@ -24,7 +24,10 @@ const ORCA_RESPONSIBLE_IDENTIFIERS = new Set([
   'com.stablyai.orca.dev',
   'com.stablyai.orca.dev.helper',
   'com.stablyai.orca.local',
-  'com.stablyai.orca.local.helper'
+  'com.stablyai.orca.local.helper',
+  'com.bottlebrushes.orca',
+  'com.bottlebrushes.orca.helper',
+  'com.bottlebrushes.orca.computer-use'
 ])
 
 /** Why: the prompt classes #9756 is about — other-apps' data plus the protected home folders agents sweep. */

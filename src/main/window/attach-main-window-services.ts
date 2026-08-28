@@ -1,4 +1,5 @@
 /* eslint-disable max-lines -- Why: this file is the central main-window IPC wiring point; splitting it during the mobile release compatibility rebase would increase release risk. */
+import forkBranding from '../../../config/fork-branding.json'
 import { randomUUID } from 'node:crypto'
 
 import { app, ipcMain } from 'electron'
@@ -166,6 +167,11 @@ export function attachMainWindowServices(
   // Why: setupAutoUpdater sync-require()s electron-updater (slow on cold Windows w/ Defender, #7225), so defer past first paint; timer fallback covers crash-looping renderers.
   let updaterSetupDone = false
   const setupAutoUpdaterDeferred = (): void => {
+    if (app.isPackaged && !forkBranding.updatesEnabled) {
+      updaterSetupDone = true
+      logStartupMilestone('updater-setup-disabled-for-fork')
+      return
+    }
     if (updaterSetupDone || mainWindow.isDestroyed()) {
       return
     }

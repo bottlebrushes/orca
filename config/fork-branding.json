@@ -1,0 +1,8 @@
+{
+  "appId": "com.bottlebrushes.orca",
+  "productName": "Orca Fork",
+  "protocol": "orca-fork",
+  "cliCommand": "orca-fork",
+  "userDataDirectoryName": "Orca Fork",
+  "updatesEnabled": false
+}

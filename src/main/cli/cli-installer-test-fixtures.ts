@@ -19,9 +19,13 @@ export async function makeFixture(): Promise<{
 export async function createPackagedMacLauncher(root: string): Promise<string> {
   const resourcesPath = join(root, 'resources')
   await mkdir(join(resourcesPath, 'bin'), { recursive: true })
-  await writeFile(join(resourcesPath, 'bin', 'orca'), '#!/usr/bin/env bash\necho orca\n', {
-    encoding: 'utf8',
-    mode: 0o755
-  })
+  await writeFile(
+    join(resourcesPath, 'bin', 'orca-fork'),
+    '#!/usr/bin/env bash\necho orca-fork\n',
+    {
+      encoding: 'utf8',
+      mode: 0o755
+    }
+  )
   return resourcesPath
 }
